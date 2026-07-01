@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>勝口味天母店 - 數位結帳系統</title>
+    <style>
+        :root {
+            --primary: #34495e;
+            --primary-dark: #2c3e50;
+            --accent: #e67e22;
+            --bg-main: #f8f9fa;
+            --bg-card: #ffffff;
+            --border-color: #dcdde1;
+            --text-main: #2f3640;
+            --input-yellow: #fefde8;
+            --input-mint: #e8f8f5;
+            --kpi-bg: #d1f2eb;
+            --kpi-text: #0e6251;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            padding: 15px;
+            padding-bottom: 60px;
+        }
+
+        header {
+            background-color: var(--primary-dark);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 992px) {
+            .container {
+                grid-template-columns: 1fr 1fr;
+            }
+            .full-width-grid {
+                grid-column: span 2;
+            }
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .card-header {
+            background-color: var(--primary);
+            color: white;
+            padding: 12px 15px;
+            font-weight: bold;
+            font-size: 1.05rem;
+        }
+
+        .card-header.kpi-header {
+            background-color: #16a085;
+        }
+
+        .card-body {
+            padding: 15px;
+        }
+
+        .grid-table {
+            display: grid;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .cash-grid {
+            grid-template-columns: 2.5fr 3fr 3fr 2.5fr;
+        }
+
+        .rec-grid {
+            grid-template-columns: 4fr 5fr 3fr;
+        }
+
+        .menu-grid {
+            grid-template-columns: 4fr 2fr 3fr 3fr;
+        }
+
+        .table-th {
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            padding-bottom: 5px;
+            border-bottom: 2px solid var(--border-color);
+            text-align: center;
+        }
+        .text-left { text-align: left; }
+        .text-right { text-align: right; }
+
+        .row-item {
+            display: contents;
+        }
+
+        .row-item:nth-child(even) input {
+            background-color: #fff;
+        }
+
+        .label-text {
+            font-size: 0.95rem;
+            font-weight: bold;
+            padding-left: 5px;
+        }
+
+        input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+            text-align: right;
+            transition: all 0.2s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(230, 126, 34, 0.2);
+        }
+
+        .yellow-input {
+            background-color: var(--input-yellow);
+        }
+
+        .mint-input {
+            background-color: var(--input-mint);
+        }
+
+        .subtotal-box {
+            font-weight: bold;
+            font-size: 1rem;
+            text-align: right;
+            padding-right: 5px;
+        }
+
+        .divider {
+            grid-column: 1 / -1;
+            height: 1px;
+            background-color: var(--border-color);
+            margin: 10px 0;
+        }
+
+        .total-row {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f1f2f6;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-top: 5px;
+            border: 1px solid var(--border-color);
+        }
+
+        .revenue-row {
+            background-color: #ffeaa7;
+            border-color: #f1c40f;
+            color: #d35400;
+            font-size: 1.2rem;
+        }
+
+        .kpi-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .kpi-box {
+            background-color: var(--kpi-bg);
+            border: 1px solid #a3e4d7;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .kpi-box.main-kpi {
+            background-color: #a3e4d7;
+            grid-column: span 2;
+        }
+
+        .kpi-label {
+            font-size: 0.9rem;
+            color: var(--kpi-text);
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .kpi-value {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: var(--kpi-text);
+        }
+
+        .group-verify-grid {
+            grid-template-columns: 5fr 3fr 4fr;
+            background-color: #ebf5fb;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #a9c6e2;
+        }
+
+        .group-title {
+            grid-column: 1 / -1;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #2980b9;
+            margin-bottom: 2px;
+        }
+
+        .group-row {
+            display: contents;
+            font-size: 0.95rem;
+        }
+
+        .btn-copy {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: background 0.2s;
+            margin-top: 15px;
+        }
+
+        .btn-copy:hover {
+            background-color: #d35400;
+        }
+
+        .btn-clear {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            float: right;
+            margin-top: -5px;
+        }
+
+        .btn-clear:hover {
+            background-color: #c0392b;
+        }
+
+        .hint-text {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+            margin-top: 4px;
+            line-height: 1.3;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <button class="btn-clear" onclick="clearAll()">清空今日數據</button>
+        <h1>勝口味天母店 - 數位結帳系統</h1>
+        <p>即時雙軌計算現金、應收項目、物料折算與今日結算均數</p>
+    </header>
+
+    <div class="container">
+
+        <!-- LEFT COLUMN: CASH & RECEIVABLES -->
+        <div class="card">
+            <div class="card-header">【收入與現金點交】</div>
+            <div class="card-body">
+                <div class="grid-table cash-grid">
+                    <div class="table-th text-left">面額</div>
+                    <div class="table-th">數量(張/枚)</div>
+                    <div class="table-th">金額(直填)</div>
+                    <div class="table-th text-right">系統小計</div>
+                    
+                    <!-- Cash Rows Generated dynamically or hardcoded for stability -->
+                    <div class="row-item" data-denom="1000">
+                        <div class="label-text">1000元</div>
+                        <div><input type="number" class="yellow-input cash-qty" inputmode="numeric" oninput="calculate()"></div>
+                        <div><input type="number" class="mint-input cash-amt" inputmode="numeric" oninput="calculate()"></div>
+                        <div class="subtotal-box cash-sub">0</div>
+                    </div>
+                    <div class="row-item" data-denom="500">
+                        <div class="label-text">500元</div>
+                        <div><input type="number" class="yellow-input cash-qty" inputmode="numeric" oninput="calculate()"></div>
+                        <div><input type="number" class="mint-input cash-amt" inputmode="numeric" oninput="calculate()"></div>
+                        <div class="subtotal-box cash-sub">0</div>
+                    </div>
+                    <div class="row-item" data-denom="200">
+                        <div class="label-text">200元</div>
+                        <div><input type="number" class="yellow-input cash-qty" inputmode="numeric" oninput="calculate()"></div>
+                        <div><input type="number" class="mint-input cash-amt" inputmode="numeric" oninput="calculate()"></div>
+                        <div class="subtotal-box cash-sub">0</div>
+                    </div>
+                    <div class="row-item" data-denom="100">
+                        <div class="label-text">100元</div>
+                        <div><input type="number" class="yellow-input cash-qty" inputmode="numeric" oninput="calculate()"></div>
+                        <div><input type="number" class="mint-input cash-amt" inputmode="numeric" oninput="calculate()"></div>
+                        <div class="subtotal-box cash-sub">0</div>
+                    </div>
+                    <div class="row-item" data-denom="50">
+                        <div class="label-text">50元</div>
+                        <div><input type="number" class="yellow-input cash-qty" inputmode="numeric" oninput="calculate()"></div>
+                        <div><input type="number" class="mint-input cash-amt" inputmode="numeric" oninput="calculate()"></div>
+                        <div class="subtotal-box cash-sub">0</div>
+                    </div>
+                    <div class="row-item" data-denom="10">
+                        <div class="label-text">10元</div>
+                        <div><input type="number" class="yellow-input cash-qty" inputmode="numeric" oninput="calculate()"></div>
+                        <div><input type="number" class="mint-input cash-amt" inputmode="numeric" oninput="calculate()"></div>
+                        <div class="subtotal-box cash-sub">0</div>
+                    </div>
+                    <div class="row-item" data-denom="5">
+                        <div class="label-text">5元</div>
+                        <div><input type="number" class="yellow-input cash-qty" inputmode="numeric" oninput="calculate()"></div>
+                        <div><input type="number" class="mint-input cash-amt" inputmode="numeric" oninput="calculate()"></div>
+                        <div class="subtotal-box cash-sub">0</div>
+                    </div>
+                    <div class="row-item" data-denom="1">
+                        <div class="label-text">1元</div>
+                        <div><input type="number" class="yellow-input cash-qty" inputmode="numeric" oninput="calculate()"></div>
+                        <div><input type="number" class="mint-input cash-amt" inputmode="numeric" oninput="calculate()"></div>
+                        <div class="subtotal-box cash-sub">0</div>
+                    </div>
+
+                    <div class="total-row">
+                        <span>現金合計</span>
+                        <span id="total-cash-display">$0</span>
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <!-- Receivables Sub-section -->
+                <div style="font-weight: bold; margin: 10px 0 8px 0; color: var(--primary);">應收項目 (平台/行動支付/外送)</div>
+                <div class="grid-table rec-grid">
+                    <div class="table-th text-left">項目名稱</div>
+                    <div class="table-th">金額</div>
+                    <div class="table-th">備註</div>
+
+                    <div class="row-item"><div class="label-text">Uber Eats</div><div><input type="number" class="mint-input rec-val" oninput="calculate()"></div><div class="hint-text">平台</div></div>
+                    <div class="row-item"><div class="label-text">LINE PAY</div><div><input type="number" class="mint-input rec-val" oninput="calculate()"></div><div class="hint-text">行動支付</div></div>
+                    <div class="row-item"><div class="label-text">信用卡</div><div><input type="number" class="mint-input rec-val" oninput="calculate()"></div><div class="hint-text">刷卡</div></div>
+                    <div class="row-item"><div class="label-text">台灣PAY</div><div><input type="number" class="mint-input rec-val" oninput="calculate()"></div><div class="hint-text">行動支付</div></div>
+                    <div class="row-item"><div class="label-text">Foodpanda</div><div><input type="number" class="mint-input rec-val" oninput="calculate()"></div><div class="hint-text">平台</div></div>
+                    <div class="row-item"><div class="label-text">員工餐費</div><div><input type="number" class="mint-input rec-val" oninput="calculate()"></div><div class="hint-text">內部扣除</div></div>
+                    <div class="row-item"><div class="label-text">點餐機贈</div><div><input type="number" class="mint-input rec-val" oninput="calculate()"></div><div class="hint-text">促銷</div></div>
+                    <div class="row-item"><div class="label-text">招待</div><div><input type="number" class="mint-input rec-val" oninput="calculate()"></div><div class="hint-text">招待</div></div>
+                    <div class="row-item"><div class="label-text">折價券</div><div><input type="number" class="mint-input rec-val" oninput="calculate()"></div><div class="hint-text">抵用券</div></div>
+                    <div class="row-item"><div class="label-text">其他</div><div><input type="number" class="mint-input rec-val" oninput="calculate()"></div><div class="hint-text">雜項</div></div>
+                    <div class="row-item"><div class="label-text">現 (外送現金)</div><div><input type="number" class="mint-input rec-val" oninput="calculate()"></div><div class="hint-text">對應紙本現</div></div>
+                    <div class="row-item"><div class="label-text">自 (自取-LINE PAY)</div><div><input type="number" class="mint-input rec-val" oninput="calculate()"></div><div class="hint-text">自取大項</div></div>
+                    <div class="row-item"><div class="label-text">自 (自取-信用卡)</div><div><input type="number" class="mint-input rec-val" oninput="calculate()"></div><div class="hint-text">自取刷卡</div></div>
+                    <div class="row-item"><div class="label-text">街 (街口支付)</div><div><input type="number" class="mint-input rec-val" oninput="calculate()"></div><div class="hint-text">街口</div></div>
+
+                    <div class="total-row">
+                        <span>應收合計</span>
+                        <span id="total-rec-display">$0</span>
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <!-- Capital Row -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                    <div style="font-weight: bold; color: #c0392b;">扣：預留本金 (可依平假日修改)</div>
+                    <div style="width: 140px;"><input type="number" id="capital" class="mint-input" value="15500" style="color: #c0392b; font-weight: bold;" oninput="calculate()"></div>
+                </div>
+
+                <!-- Final Net Revenue Summary -->
+                <div class="total-row revenue-row">
+                    <span>營業總額 (現金+應收-本金)</span>
+                    <span id="net-revenue-display">$0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: PRODUCT ITEMS & RATIOS -->
+        <div class="container" style="gap: 20px; grid-template-columns: 1fr;">
+            
+            <!-- Item Quantities -->
+            <div class="card">
+                <div class="card-header">【個別品項銷售量輸入】</div>
+                <div class="card-body">
+                    <div class="grid-table menu-grid">
+                        <div class="table-th text-left">餐點品項</div>
+                        <div class="table-th text-right">單價</div>
+                        <div class="table-th">當日數量</div>
+                        <div class="table-th text-right">金額小計</div>
+
+                        <!-- 15 Items -->
+                        <div class="row-item" data-price="55"><div class="label-text">1. 米糕</div><div class="text-right">55</div><div><input type="number" class="yellow-input item-qty" oninput="calculate()"></div><div class="subtotal-box item-sub">0</div></div>
+                        <div class="row-item" data-price="55"><div class="label-text">2. 碗粿</div><div class="text-right">55</div><div><input type="number" class="yellow-input item-qty" oninput="calculate()"></div><div class="subtotal-box item-sub">0</div></div>
+                        <div class="row-item" data-price="50"><div class="label-text">3. 肉圓</div><div class="text-right">50</div><div><input type="number" class="yellow-input item-qty" oninput="calculate()"></div><div class="subtotal-box item-sub">0</div></div>
+                        <div class="row-item" data-price="65"><div class="label-text">4. 四神湯</div><div class="text-right">65</div><div><input type="number" class="yellow-input item-qty" oninput="calculate()"></div><div class="subtotal-box item-sub">0</div></div>
+                        <div class="row-item" data-price="60"><div class="label-text">5. 苦瓜排骨湯</div><div class="text-right">60</div><div><input type="number" class="yellow-input item-qty" oninput="calculate()"></div><div class="subtotal-box item-sub">0</div></div>
+                        <div class="row-item" data-price="60"><div class="label-text">6. 香菇雞湯</div><div class="text-right">60</div><div><input type="number" class="yellow-input item-qty" oninput="calculate()"></div><div class="subtotal-box item-sub">0</div></div>
+                        <div class="row-item" data-price="75"><div class="label-text">7. 甜不辣</div><div class="text-right">75</div><div><input type="number" class="yellow-input item-qty" oninput="calculate()"></div><div class="subtotal-box item-sub">0</div></div>
+                        <div class="row-item" data-price="85"><div class="label-text">8. 肉粽</div><div class="text-right">85</div><div><input type="number" class="yellow-input item-qty" oninput="calculate()"></div><div class="subtotal-box item-sub">0</div></div>
+                        <div class="row-item" data-price="30"><div class="label-text">9. 紅茶</div><div class="text-right">30</div><div><input type="number" class="yellow-input item-qty" oninput="calculate()"></div><div class="subtotal-box item-sub">0</div></div>
+                        <div class="row-item" data-price="30"><div class="label-text">10. 冬瓜茶</div><div class="text-right">30</div><div><input type="number" class="yellow-input item-qty" oninput="calculate()"></div><div class="subtotal-box item-sub">0</div></div>
+                        <div class="row-item" data-price="35"><div class="label-text">11. 烏梅汁</div><div class="text-right">35</div><div><input type="number" class="yellow-input item-qty" oninput="calculate()"></div><div class="subtotal-box item-sub">0</div></div>
+                        <div class="row-item" data-price="40"><div class="label-text">12. 泡菜</div><div class="text-right">40</div><div><input type="number" class="yellow-input item-qty" oninput="calculate()"></div><div class="subtotal-box item-sub">0</div></div>
+                        <div class="row-item" data-price="40"><div class="label-text">13. 小黃瓜</div><div class="text-right">40</div><div><input type="number" class="yellow-input item-qty" oninput="calculate()"></div><div class="subtotal-box item-sub">0</div></div>
+                        <div class="row-item" data-price="45"><div class="label-text">14. 豆乾</div><div class="text-right">45</div><div><input type="number" class="yellow-input item-qty" oninput="calculate()"></div><div class="subtotal-box item-sub">0</div></div>
+                        <div class="row-item" data-price="20"><div class="label-text">15. 滷蛋</div><div class="text-right">20</div><div><input type="number" class="yellow-input item-qty" oninput="calculate()"></div><div class="subtotal-box item-sub">0</div></div>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <!-- Material conversion (Leftover vermicelli) -->
+                    <div style="font-weight: bold; margin-bottom: 8px; color: var(--primary);">【每日剩餘物料折算】</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <div class="label-text">當日剩麵線 (斤) <span style="font-size:0.8rem; font-weight:normal; color:#7f8c8d;">(1斤 = $106)</span></div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 100px;"><input type="number" id="leftover-vermicelli" class="yellow-input" step="0.1" oninput="calculate()"></div>
+                            <div style="font-weight: bold; width: 80px; text-align: right;" id="leftover-cost-display">$0</div>
+                        </div>
+                    </div>
+
+                    <div class="total-row">
+                        <span>品項金額總額 (包含剩麵線)</span>
+                        <span id="total-item-display">$0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard / KPIs & Same-Price Verification -->
+            <div class="card">
+                <div class="card-header kpi-header">【每日店鋪營運指標結算】</div>
+                <div class="card-body">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <div style="font-weight: bold; font-size: 1.05rem;">當日麵線出鍋總數 (大鍋)</div>
+                        <div style="width: 120px;"><input type="number" id="pots-sold" class="yellow-input" style="font-size:1.1rem; font-weight:bold; text-align:center;" oninput="calculate()" placeholder="填入鍋數"></div>
+                    </div>
+
+                    <div class="kpi-container">
+                        <div class="kpi-box main-kpi">
+                            <div class="kpi-label">今日結算均數</div>
+                            <div class="kpi-value" id="kpi-average">0.00</div>
+                            <div class="hint-text" style="text-align: center; margin-top:5px;">公式：(營業總額 - 品項金額總額) ÷ 鍋數 ÷ 80</div>
+                        </div>
+                    </div>
+
+                    <div style="font-weight: bold; margin: 15px 0 8px 0; color: #2980b9;">📊 同價位品項合併核對區 (防呆比對)</div>
+                    <div class="grid-table group-verify-grid">
+                        <div class="table-th text-left" style="color:#2980b9;">價位分組</div>
+                        <div class="table-th text-right" style="color:#2980b9;">總數量</div>
+                        <div class="table-th text-right" style="color:#2980b9;">總金額小計</div>
+
+                        <div class="group-row"><div class="label-text">55 元系列 (米糕、碗粿)</div><div id="g55-qty" class="text-right">0</div><div id="g55-amt" class="text-right">$0</div></div>
+                        <div class="group-row"><div class="label-text">60 元系列 (苦瓜、香菇)</div><div id="g60-qty" class="text-right">0</div><div id="g60-amt" class="text-right">$0</div></div>
+                        <div class="group-row"><div class="label-text">30 元系列 (紅茶、冬瓜)</div><div id="g30-qty" class="text-right">0</div><div id="g30-amt" class="text-right">$0</div></div>
+                        <div class="group-row"><div class="label-text">40 元系列 (泡菜、小黃瓜)</div><div id="g40-qty" class="text-right">0</div><div id="g40-amt" class="text-right">$0</div></div>
+                    </div>
+
+                    <button class="btn-copy" onclick="copyLineReport()">一鍵複製 LINE 群組結帳報表</button>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        function calculate() {
+            // 1. Calculate Cash (Dual-track)
+            let totalCash = 0;
+            const cashRows = document.querySelectorAll('.cash-grid .row-item');
+            
+            cashRows.forEach(row => {
+                const denom = parseInt(row.getAttribute('data-denom'));
+                const qtyInput = row.querySelector('.cash-qty').value;
+                const amtInput = row.querySelector('.cash-amt').value;
+                
+                let rowTotal = 0;
+                if (amtInput !== '') {
+                    rowTotal = parseFloat(amtInput) || 0;
+                } else if (qtyInput !== '') {
+                    rowTotal = (parseInt(qtyInput) || 0) * denom;
+                }
+                
+                row.querySelector('.cash-sub').innerText = rowTotal.toLocaleString();
+                totalCash += rowTotal;
+            });
+            document.getElementById('total-cash-display').innerText = '$' + totalCash.toLocaleString();
+
+            // 2. Calculate Receivables
+            let totalRec = 0;
+            const recInputs = document.querySelectorAll('.rec-val');
+            recInputs.forEach(input => {
+                totalRec += parseFloat(input.value) || 0;
+            });
+            document.getElementById('total-rec-display').innerText = '$' + totalRec.toLocaleString();
+
+            // 3. Net Revenue
+            const capital = parseFloat(document.getElementById('capital').value) || 0;
+            const netRevenue = totalCash + totalRec - capital;
+            document.getElementById('net-revenue-display').innerText = '$' + netRevenue.toLocaleString();
+
+            // 4. Calculate Menu Items
+            let itemsSubtotal = 0;
+            const itemRows = document.querySelectorAll('.menu-grid .row-item');
+            const qtyArray = [];
+            const amtArray = [];
+
+            itemRows.forEach((row, index) => {
+                const price = parseInt(row.getAttribute('data-price'));
+                const qty = parseInt(row.querySelector('.item-qty').value) || 0;
+                const rowTotal = qty * price;
+                
+                row.querySelector('.item-sub').innerText = rowTotal.toLocaleString();
+                itemsSubtotal += rowTotal;
+                
+                qtyArray.push(qty);
+                amtArray.push(rowTotal);
+            });
+
+            // 5. Leftover Vermicelli
+            const vermicelliWeight = parseFloat(document.getElementById('leftover-vermicelli').value) || 0;
+            const vermicelliCost = vermicelliWeight * 106;
+            document.getElementById('leftover-cost-display').innerText = '$' + Math.round(vermicelliCost).toLocaleString();
+
+            // 6. Total Item Amount
+            const totalItemAmount = itemsSubtotal + vermicelliCost;
+            document.getElementById('total-item-display').innerText = '$' + Math.round(totalItemAmount).toLocaleString();
+
+            // 7. Same Price Consolidation
+            // Index map: 0=米糕(55), 1=碗粿(55), 2=肉圓(50), 3=四神(65), 4=苦瓜(60), 5=香菇(60), 6=甜不辣(75), 7=肉粽(85), 8=紅茶(30), 9=冬瓜(30), 10=烏梅(35), 11=泡菜(40), 12=小黃瓜(40), 13=豆乾(45), 14=滷蛋(20)
+            const g55Qty = qtyArray[0] + qtyArray[1];
+            const g55Amt = amtArray[0] + amtArray[1];
+            document.getElementById('g55-qty').innerText = g55Qty;
+            document.getElementById('g55-amt').innerText = '$' + g55Amt.toLocaleString();
+
+            const g60Qty = qtyArray[4] + qtyArray[5];
+            const g60Amt = amtArray[4] + amtArray[5];
+            document.getElementById('g60-qty').innerText = g60Qty;
+            document.getElementById('g60-amt').innerText = '$' + g60Amt.toLocaleString();
+
+            const g30Qty = qtyArray[8] + qtyArray[9];
+            const g30Amt = amtArray[8] + amtArray[9];
+            document.getElementById('g30-qty').innerText = g30Qty;
+            document.getElementById('g30-amt').innerText = '$' + g30Amt.toLocaleString();
+
+            const g40Qty = qtyArray[11] + qtyArray[12];
+            const g40Amt = amtArray[11] + amtArray[12];
+            document.getElementById('g40-qty').innerText = g40Qty;
+            document.getElementById('g40-amt').innerText = '$' + g40Amt.toLocaleString();
+
+            // 8. Calculate KPI Average
+            const potsSold = parseInt(document.getElementById('pots-sold').value) || 0;
+            let average = 0;
+            if (potsSold > 0) {
+                average = (netRevenue - totalItemAmount) / potsSold / 80;
+            }
+            document.getElementById('kpi-average').innerText = average.toFixed(2);
+        }
+
+        function copyLineReport() {
+            const today = new Date();
+            const dateStr = today.getFullYear() + '/' + (today.getMonth() + 1) + '/' + today.getDate();
+            
+            const cash = document.getElementById('total-cash-display').innerText;
+            const rec = document.getElementById('total-rec-display').innerText;
+            const cap = parseFloat(document.getElementById('capital').value) || 0;
+            const rev = document.getElementById('net-revenue-display').innerText;
+            const itemAmt = document.getElementById('total-item-display').innerText;
+            const vermi = document.getElementById('leftover-vermicelli').value || 0;
+            const pots = document.getElementById('pots-sold').value || 0;
+            const avg = document.getElementById('kpi-average').innerText;
+
+            const reportText = 
+`【勝口味天母店 營業日報表】
+結帳日期：${dateStr}
+-------------------------
+💰 現金合計：${cash}
+💳 應收項目：${rec}
+儲 預留本金：$${cap.toLocaleString()}
+🔥 營業總額：${rev}
+-------------------------
+📦 品項總額 (含剩料)：${itemAmt}
+🥬 當日剩麵線：${vermi} 斤
+🍲 麵線出鍋數：${pots} 鍋
+📈 今日結算均數：${avg}
+-------------------------
+※ 報表已自動化系統計算產出`;
+
+            navigator.clipboard.writeText(reportText).then(() => {
+                alert('✨ LINE報表文字已成功複製到剪貼簿！可以直接去對話框貼上了。');
+            }).catch(err => {
+                alert('複製失敗，請手動全選複製。');
+            });
+        }
+
+        function clearAll() {
+            if(confirm('確定要清空畫面上所有的輸入數據嗎？')) {
+                const inputs = document.querySelectorAll('input[type="number"]');
+                inputs.forEach(input => {
+                    if(input.id !== 'capital') {
+                        input.value = '';
+                    }
+                });
+                calculate();
+            }
+        }
+
+        // Initialize table
+        calculate();
+    </script>
+</body>
+</html>
